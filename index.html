@@ -43,7 +43,7 @@ h2{margin:28px 0 16px;border-bottom:1px solid var(--brass)}
 #crowd{width:min(100%,700px);height:22vh;flex:none;background:linear-gradient(transparent 70%,#2a170c 70%);}
 #crowd svg{width:100%;height:100%;display:block}
 #close{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));color:#eee7d6}
-#close{right:12px}
+#close{right:12px}#remove{position:absolute;left:12px;top:calc(12px + env(safe-area-inset-top,0px));color:#eee7d6}#remove[hidden]{display:none}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
 </head>
@@ -53,15 +53,17 @@ h2{margin:28px 0 16px;border-bottom:1px solid var(--brass)}
 <p>Our memories, hung where they belong.</p>
 <div class="tools">
 <input id="pass" type="password" placeholder="Group password" aria-label="Group password"><button id="enter">Enter</button>
+<input id="event" list="events" placeholder="Event name" maxlength="30" aria-label="Event name" hidden><datalist id="events"></datalist>
 <input id="name" placeholder="Your name" maxlength="30" aria-label="Your name">
 <span><input id="file" type="file" accept="image/*" multiple disabled><label class="hang" for="file">Hang a photo</label></span>
 </div>
 <p id="status" role="status">Enter the group password.</p>
 </header>
+<nav aria-label="Sections"><button id="tabM" aria-pressed="true">Months</button><button id="tabE" aria-pressed="false">Events</button><button id="out" hidden>Log out</button></nav>
 <nav id="months" aria-label="Rooms by month"></nav>
 <main id="gallery"></main>
 <div id="view" hidden role="dialog" aria-modal="true" aria-label="Photo">
-<button id="close">Close</button>
+<button id="remove" hidden>Remove photo</button><button id="close">Close</button>
 <div id="stage"><div class="frame"><img id="big" alt=""></div></div>
 <div id="plaque"></div>
 <div id="crowd"><svg viewBox="0 0 400 130" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
@@ -77,8 +79,11 @@ h2{margin:28px 0 16px;border-bottom:1px solid var(--brass)}
 const SUPABASE_URL="https://dmazvnnejewrsarcfqex.supabase.co";
 const SUPABASE_KEY="sb_publishable_UENNYMCwZPU-L0NDnRE0YA_M6k5_o9z";
 const GROUP_EMAIL="pierre2006hany@gmail.com";
+const OWNER_EMAIL="pierrehany1010@gmail.com";
 const $=id=>document.getElementById(id);
-let bucket,photos=[],room="all";
+let bucket,photos=[],room="all",tab="month",owner=false,current,armed=false;
+const hex=s=>[...new TextEncoder().encode(s)].map(x=>x.toString(16).padStart(2,"0")).join("");
+const unhex=s=>new TextDecoder().decode(new Uint8Array(((s||"").match(/../g)||[]).map(x=>parseInt(x,16))));
 try{$("name").value=localStorage.getItem("name")||""}catch(e){}
 $("name").onchange=()=>{try{localStorage.setItem("name",$("name").value)}catch(e){}};
 const month=d=>new Date(d.slice(0,7)+"-15T12:00").toLocaleDateString("en",{month:"long",year:"numeric"});
@@ -86,27 +91,39 @@ const day=d=>new Date(d+"T12:00").toLocaleDateString("en",{day:"numeric",month:"
 const label=p=>day(p.date)+(p.exact?"":" (file date)")+(p.by?", by "+p.by:"");
 function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;return e}
 function draw(){
-  const keys=[...new Set(photos.map(p=>p.date.slice(0,7)))].sort().reverse();
+  const keyOf=p=>tab==="month"?p.date.slice(0,7):p.event;
+  const title=k=>tab==="month"?month(k):k;
+  const keys=[...new Set(photos.map(keyOf).filter(Boolean))].sort().reverse();
   if(room!=="all"&&!keys.includes(room))room="all";
+  $("events").replaceChildren(...[...new Set(photos.map(p=>p.event).filter(Boolean))].map(n=>{const o=el("option");o.value=n;return o}));
   $("months").replaceChildren(...(keys.length?["all",...keys]:[]).map(k=>{
-    const b=el("button","",k==="all"?"All rooms":month(k));b.setAttribute("aria-pressed",k===room);
+    const b=el("button","",k==="all"?"All":title(k));b.setAttribute("aria-pressed",k===room);
     b.onclick=()=>{room=k;draw()};return b}));
   const out=[];
   for(const k of keys){
     if(room!=="all"&&room!==k)continue;
     const wall=el("div","room");
-    photos.filter(p=>p.date.startsWith(k)).sort((a,b)=>b.date.localeCompare(a.date)).forEach(p=>{
+    photos.filter(p=>keyOf(p)===k).sort((a,b)=>b.date.localeCompare(a.date)).forEach(p=>{
       const b=el("button","art"),f=el("div","frame"),i=el("img");
       i.src=p.url;i.alt="Photo from "+day(p.date);i.loading="lazy";
       f.append(i);b.append(f,el("small","",label(p)));b.onclick=()=>show(p);wall.append(b)});
-    out.push(el("h2","",month(k)),wall);
+    out.push(el("h2","",title(k)),wall);
   }
-  if(!out.length)out.push(el("p","","The walls are empty. Hang the first photo."));
+  if(!out.length)out.push(el("p","",tab==="month"?"The walls are empty. Hang the first photo.":"No events yet. Type an event name, then hang its photos."));
   $("gallery").replaceChildren(...out);
 }
-function show(p){$("big").src=p.url;$("plaque").textContent=label(p);$("view").hidden=false;document.body.style.overflow="hidden";$("close").focus()}
+function show(p){current=p;armed=false;$("remove").textContent="Remove photo";$("remove").hidden=!owner;$("big").src=p.url;$("plaque").textContent=label(p);$("view").hidden=false;document.body.style.overflow="hidden";$("close").focus()}
 function hide(){$("view").hidden=true;document.body.style.overflow=""}
 $("close").onclick=hide;
+$("remove").onclick=async()=>{
+  if(!armed){armed=true;$("remove").textContent="Tap again to remove";return}
+  const p=current;hide();
+  const {data,error}=await bucket.remove([p.path]);
+  await load();
+  $("status").textContent=error||!data.length?"Couldn’t remove it. Check the delete policy.":"Photo removed.";
+};
+function pick(t){tab=t;room="all";$("event").hidden=t!=="event";$("tabM").setAttribute("aria-pressed",t==="month");$("tabE").setAttribute("aria-pressed",t==="event");draw()}
+$("tabM").onclick=()=>pick("month");$("tabE").onclick=()=>pick("event");
 addEventListener("keydown",e=>{if(e.key==="Escape")hide()});
 // Reads the "taken on" date stored inside a JPEG (EXIF)
 async function takenOn(file){
@@ -136,6 +153,8 @@ async function shrink(file){
   }finally{URL.revokeObjectURL(url)}
 }
 $("file").onchange=async()=>{
+  const event=tab==="event"?$("event").value.trim():"";
+  if(tab==="event"&&!event){$("status").textContent="Type the event name first.";$("file").value="";return}
   const files=[...$("file").files];$("file").disabled=true;let ok=0,err="";
   for(const [n,f] of files.entries()){
     $("status").textContent=`Hanging photo ${n+1} of ${files.length}…`;
@@ -143,8 +162,7 @@ $("file").onchange=async()=>{
       const exif=await takenOn(f),m=new Date(f.lastModified);
       const date=exif||[m.getFullYear(),m.getMonth()+1,m.getDate()].map(x=>String(x).padStart(2,"0")).join("-");
       // the file name stores: date, exact or not, time added, uploader
-      const by=[...new TextEncoder().encode($("name").value.trim())].map(x=>x.toString(16).padStart(2,"0")).join("");
-      const key=`${date}!${exif?1:0}!${Date.now()}${n}!${by}.jpg`;
+      const key=`${date}!${exif?1:0}!${Date.now()}${n}!${hex($("name").value.trim())}!${hex(event)}.jpg`;
       const {error}=await bucket.upload(key,await shrink(f),{contentType:"image/jpeg"});
       if(error)throw error;
       ok++;
@@ -160,9 +178,8 @@ async function load(){
   const names=data.map(f=>f.name).filter(x=>/^\d{4}-\d\d-\d\d!/.test(x));
   const links=names.length?(await bucket.createSignedUrls(names,86400)).data||[]:[];
   photos=links.filter(l=>l.signedUrl).map(l=>{
-    const [date,exact,,hex]=l.path.replace(".jpg","").split("!");
-    const by=new TextDecoder().decode(new Uint8Array((hex.match(/../g)||[]).map(x=>parseInt(x,16))));
-    return {date,exact:exact==="1",by,url:l.signedUrl};
+    const [date,exact,,by,event]=l.path.replace(".jpg","").split("!");
+    return {path:l.path,date,exact:exact==="1",by:unhex(by),event:unhex(event),url:l.signedUrl};
   });
   draw();
 }
@@ -170,13 +187,16 @@ if(SUPABASE_URL.includes("YOUR-PROJECT"))$("status").textContent="Setup needed: 
 else{
   const sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
   bucket=sb.storage.from("photos");
-  const open=async()=>{$("pass").hidden=$("enter").hidden=true;$("file").disabled=false;$("status").textContent="";await load()};
+  const open=async user=>{owner=user.email===OWNER_EMAIL;$("out").hidden=false;$("pass").hidden=$("enter").hidden=true;$("file").disabled=false;$("status").textContent="";await load()};
   $("enter").onclick=async()=>{
-    const {error}=await sb.auth.signInWithPassword({email:GROUP_EMAIL,password:$("pass").value});
-    if(error)$("status").textContent="Couldn’t enter: "+error.message;else open();
+    const password=$("pass").value;
+    let r=await sb.auth.signInWithPassword({email:GROUP_EMAIL,password});
+    if(r.error)r=await sb.auth.signInWithPassword({email:OWNER_EMAIL,password});
+    if(r.error)$("status").textContent="Couldn’t enter: "+r.error.message;else open(r.data.user);
   };
+  $("out").onclick=async()=>{await sb.auth.signOut();location.reload()};
   $("pass").onkeydown=e=>{if(e.key==="Enter")$("enter").click()};
-  sb.auth.getSession().then(({data})=>{if(data.session)open()});
+  sb.auth.getSession().then(({data})=>{if(data.session)open(data.session.user)});
 }
 </script>
 </body>
