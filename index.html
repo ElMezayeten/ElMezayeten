@@ -412,7 +412,6 @@ else{
 </script>
 <!-- Owner sign-in and duplicate blocking. Paste just above </body>, after your existing script. -->
 <style>
-body:not(.owner) h2+button{display:none}
 footer{text-align:center;padding:0 16px 100px}
 #login{border:1px solid #9A8678;border-radius:16px;background:#202940;color:#EDE6E0}
 #login form{display:grid;gap:10px;min-width:240px}
@@ -433,7 +432,9 @@ bucket=client.storage.from("photos");
 
 // ---- owner sign-in ----
 client.auth.onAuthStateChange((_,session)=>{
+  const was=owner;
   owner=!!session;
+  if(was!==owner&&!$("view").hidden)$("remove").hidden=!owner;
   document.body.classList.toggle("owner",owner);
   $("ownerBtn").textContent=owner?"Sign out":"Owner sign in";
 });
@@ -444,11 +445,6 @@ $("loginForm").onsubmit=async e=>{
   const {error}=await client.auth.signInWithPassword({email:$("email").value.trim(),password:$("pass2").value});
   $("loginMsg").textContent=error?"Wrong email or password.":"";
   if(!error){$("pass2").value="";$("login").close()}
-};
-const showPicture=show;
-show=function(p){
-  showPicture(p);
-  for(const id of ["to","who","when","save"])$(id).hidden=!owner;
 };
 
 // ---- no duplicates ----
@@ -505,7 +501,7 @@ work=async function(){
   }
   if(--workers)return;
   await load();
-  $("status").textContent=failed.length?`${done-failed.length} added, ${failed.length} not added. ${failed[0]}`:unknown?`Added. ${unknown} had no date and are under “Date unknown”. The owner can set it.`:"All added.";
+  $("status").textContent=failed.length?`${done-failed.length} added, ${failed.length} not added. ${failed[0]}`:unknown?`Added. ${unknown} had no date and are under “Date unknown”: set the date and tap Save.`:"All added.";
   total=done=unknown=0;failed=[];$("event").value="";
 };
 </script>
