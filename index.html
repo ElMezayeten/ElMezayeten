@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>El Mezayeten Museum</title>
+<meta name="claude:search" content="A shared photo gallery styled like a museum. People hang pictures, which are grouped into rooms by the month they were taken, and tap one to see it framed on a wall with visitors looking at it.">
+<link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Work+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--wall:#e7ebe6;--ink:#142b29;--soft:#4d6662;--brass:#8a6420;--card:#fff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--wall:#0f2624;--ink:#eee7d6;--soft:#9db5ae;--brass:#d5ab58;--card:#17332f;color-scheme:dark}}
+:root[data-theme="dark"]{--wall:#0f2624;--ink:#eee7d6;--soft:#9db5ae;--brass:#d5ab58;--card:#17332f;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--wall);color:var(--ink);font:16px/1.5 "Work Sans",system-ui,sans-serif}
+h1,h2{font-family:Marcellus,Georgia,serif;font-weight:400;margin:0}
+header{text-align:center;padding:48px 16px 24px;background:radial-gradient(ellipse at 50% -20%,#d5ab5855,transparent 70%)}
+h1{font-size:clamp(2.4rem,10vw,5rem);line-height:1.05}
+header p{color:var(--soft)}
+button,input,.hang{font:inherit;border-radius:3px;padding:11px 18px;border:1px solid var(--brass);background:transparent;color:var(--ink)}
+button,.hang{cursor:pointer}
+.hang{background:var(--brass);color:var(--wall);font-weight:600;display:inline-block}
+.tools{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+#file{position:absolute;opacity:0;width:1px}
+#file:focus+.hang,button:focus-visible{outline:3px solid var(--ink)}
+#status{min-height:1.5em}
+nav{display:flex;gap:8px;overflow-x:auto;padding:8px 16px}
+nav button{white-space:nowrap}
+nav button[aria-pressed="true"]{background:var(--ink);color:var(--wall)}
+main{max-width:1000px;margin:auto;padding:16px}
+h2{margin:28px 0 16px;border-bottom:1px solid var(--brass)}
+.room{columns:2 180px;column-gap:18px}
+.art{display:block;width:100%;margin:0 0 22px;padding:0;border:0;break-inside:avoid;text-align:center}
+.frame{border:9px solid;border-image:linear-gradient(135deg,#f6dc93,#8a6420 35%,#e8c16a 65%,#6d4c14) 1;background:#f7f4ec;padding:8px;box-shadow:0 12px 22px #0007}
+.frame img{display:block;width:100%}
+.art small{display:block;margin-top:8px;color:var(--soft)}
+#view{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;overflow:hidden;color:#eee7d6;background:radial-gradient(ellipse 75% 60% at 50% 30%,#8d3b3f,#3a1216 75%,#1c080a)}
+#view[hidden]{display:none}
+#stage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:calc(56px + env(safe-area-inset-top,0px)) 20px 8px}
+#view .frame{border-width:16px;padding:12px;animation:in .5s ease-out}
+#view img{width:auto;max-width:min(78vw,800px);max-height:44vh}
+@keyframes in{from{opacity:0;transform:scale(.92)}}
+#plaque{background:#e8d29a;color:#271b08;padding:6px 18px;text-align:center;position:relative;z-index:2}
+#crowd{width:min(100%,700px);height:22vh;flex:none;background:linear-gradient(transparent 70%,#2a170c 70%);}
+#crowd svg{width:100%;height:100%;display:block}
+#close{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));color:#eee7d6}
+#close{right:12px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<header>
+<h1>El Mezayeten Museum</h1>
+<p>Our memories, hung where they belong.</p>
+<div class="tools">
+<input id="pass" type="password" placeholder="Group password" aria-label="Group password"><button id="enter">Enter</button>
+<input id="name" placeholder="Your name" maxlength="30" aria-label="Your name">
+<span><input id="file" type="file" accept="image/*" multiple disabled><label class="hang" for="file">Hang a photo</label></span>
+</div>
+<p id="status" role="status">Enter the group password.</p>
+</header>
+<nav id="months" aria-label="Rooms by month"></nav>
+<main id="gallery"></main>
+<div id="view" hidden role="dialog" aria-modal="true" aria-label="Photo">
+<button id="close">Close</button>
+<div id="stage"><div class="frame"><img id="big" alt=""></div></div>
+<div id="plaque"></div>
+<div id="crowd"><svg viewBox="0 0 400 130" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+<g fill="#0d0506"><circle cx="70" cy="38" r="17"/><path d="M40 130V85q2-27 30-27t30 27v45z"/>
+<circle cx="125" cy="65" r="12"/><path d="M105 130v-30q2-19 20-19t20 19v30z"/>
+<circle cx="315" cy="30" r="18"/><path d="M283 130V80q3-28 32-28t32 28v50z"/></g>
+<path d="M0 108q100 25 200 0t200 0" fill="none" stroke="#b3202c" stroke-width="6"/>
+<path d="M3 105v25M200 105v25M397 105v25" stroke="#d5ab58" stroke-width="6"/></svg></div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+// PASTE YOUR 2 VALUES HERE
+const SUPABASE_URL="https://dmazvnnejewrsarcfqex.supabase.co";
+const SUPABASE_KEY="sb_publishable_UENNYMCwZPU-L0NDnRE0YA_M6k5_o9z";
+const GROUP_EMAIL="pierre2006hany@gmail.com";
+const $=id=>document.getElementById(id);
+let bucket,photos=[],room="all";
+try{$("name").value=localStorage.getItem("name")||""}catch(e){}
+$("name").onchange=()=>{try{localStorage.setItem("name",$("name").value)}catch(e){}};
+const month=d=>new Date(d.slice(0,7)+"-15T12:00").toLocaleDateString("en",{month:"long",year:"numeric"});
+const day=d=>new Date(d+"T12:00").toLocaleDateString("en",{day:"numeric",month:"long",year:"numeric"});
+const label=p=>day(p.date)+(p.exact?"":" (file date)")+(p.by?", by "+p.by:"");
+function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;return e}
+function draw(){
+  const keys=[...new Set(photos.map(p=>p.date.slice(0,7)))].sort().reverse();
+  if(room!=="all"&&!keys.includes(room))room="all";
+  $("months").replaceChildren(...(keys.length?["all",...keys]:[]).map(k=>{
+    const b=el("button","",k==="all"?"All rooms":month(k));b.setAttribute("aria-pressed",k===room);
+    b.onclick=()=>{room=k;draw()};return b}));
+  const out=[];
+  for(const k of keys){
+    if(room!=="all"&&room!==k)continue;
+    const wall=el("div","room");
+    photos.filter(p=>p.date.startsWith(k)).sort((a,b)=>b.date.localeCompare(a.date)).forEach(p=>{
+      const b=el("button","art"),f=el("div","frame"),i=el("img");
+      i.src=p.url;i.alt="Photo from "+day(p.date);i.loading="lazy";
+      f.append(i);b.append(f,el("small","",label(p)));b.onclick=()=>show(p);wall.append(b)});
+    out.push(el("h2","",month(k)),wall);
+  }
+  if(!out.length)out.push(el("p","","The walls are empty. Hang the first photo."));
+  $("gallery").replaceChildren(...out);
+}
+function show(p){$("big").src=p.url;$("plaque").textContent=label(p);$("view").hidden=false;document.body.style.overflow="hidden";$("close").focus()}
+function hide(){$("view").hidden=true;document.body.style.overflow=""}
+$("close").onclick=hide;
+addEventListener("keydown",e=>{if(e.key==="Escape")hide()});
+// Reads the "taken on" date stored inside a JPEG (EXIF)
+async function takenOn(file){
+  try{
+    const v=new DataView(await file.slice(0,262144).arrayBuffer());
+    let o=2;
+    while(o<v.byteLength-10){
+      if(v.getUint16(o)===0xFFE1&&v.getUint32(o+4)===0x45786966){
+        const t=o+10,le=v.getUint16(t)===0x4949;
+        const u16=a=>v.getUint16(a,le),u32=a=>v.getUint32(a,le);
+        const find=(dir,tag)=>{for(let i=0;i<u16(dir);i++){const e=dir+2+i*12;if(u16(e)===tag)return e}};
+        const sub=find(t+u32(t+4),0x8769);if(!sub)return;
+        const e=find(t+u32(sub+8),0x9003);if(!e)return;
+        let s="";for(let i=0;i<10;i++)s+=String.fromCharCode(v.getUint8(t+u32(e+8)+i));
+        return /^(19|20)\d\d:\d\d:\d\d$/.test(s)?s.replaceAll(":","-"):undefined;
+      }
+      o+=2+v.getUint16(o+2);
+    }
+  }catch(e){}
+}
+async function shrink(file){
+  const url=URL.createObjectURL(file),img=new Image();img.src=url;
+  try{await img.decode();
+    const s=Math.min(1,1600/Math.max(img.width,img.height)),c=document.createElement("canvas");
+    c.width=img.width*s;c.height=img.height*s;c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+    return await new Promise(r=>c.toBlob(r,"image/jpeg",.85));
+  }finally{URL.revokeObjectURL(url)}
+}
+$("file").onchange=async()=>{
+  const files=[...$("file").files];$("file").disabled=true;let ok=0,err="";
+  for(const [n,f] of files.entries()){
+    $("status").textContent=`Hanging photo ${n+1} of ${files.length}…`;
+    try{
+      const exif=await takenOn(f),m=new Date(f.lastModified);
+      const date=exif||[m.getFullYear(),m.getMonth()+1,m.getDate()].map(x=>String(x).padStart(2,"0")).join("-");
+      // the file name stores: date, exact or not, time added, uploader
+      const by=[...new TextEncoder().encode($("name").value.trim())].map(x=>x.toString(16).padStart(2,"0")).join("");
+      const key=`${date}!${exif?1:0}!${Date.now()}${n}!${by}.jpg`;
+      const {error}=await bucket.upload(key,await shrink(f),{contentType:"image/jpeg"});
+      if(error)throw error;
+      ok++;
+    }catch(e){err=e.message||"Unsupported picture"}
+  }
+  await load();
+  $("status").textContent=err?`${ok} of ${files.length} hung. Problem: ${err}`:"Hung in the museum.";
+  $("file").value="";$("file").disabled=false;
+};
+async function load(){
+  const {data,error}=await bucket.list("",{limit:1000,sortBy:{column:"name",order:"desc"}});
+  if(error){$("status").textContent="Couldn’t load the photos. Refresh to try again.";return}
+  const names=data.map(f=>f.name).filter(x=>/^\d{4}-\d\d-\d\d!/.test(x));
+  const links=names.length?(await bucket.createSignedUrls(names,86400)).data||[]:[];
+  photos=links.filter(l=>l.signedUrl).map(l=>{
+    const [date,exact,,hex]=l.path.replace(".jpg","").split("!");
+    const by=new TextDecoder().decode(new Uint8Array((hex.match(/../g)||[]).map(x=>parseInt(x,16))));
+    return {date,exact:exact==="1",by,url:l.signedUrl};
+  });
+  draw();
+}
+if(SUPABASE_URL.includes("YOUR-PROJECT"))$("status").textContent="Setup needed: add your Supabase URL and key in index.html.";
+else{
+  const sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+  bucket=sb.storage.from("photos");
+  const open=async()=>{$("pass").hidden=$("enter").hidden=true;$("file").disabled=false;$("status").textContent="";await load()};
+  $("enter").onclick=async()=>{
+    const {error}=await sb.auth.signInWithPassword({email:GROUP_EMAIL,password:$("pass").value});
+    if(error)$("status").textContent="Couldn’t enter: "+error.message;else open();
+  };
+  $("pass").onkeydown=e=>{if(e.key==="Enter")$("enter").click()};
+  sb.auth.getSession().then(({data})=>{if(data.session)open()});
+}
+</script>
+</body>
+</html>
