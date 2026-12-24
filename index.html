@@ -404,5 +404,104 @@ else{
   document.addEventListener("visibilitychange",()=>{if(!document.hidden&&$("view").hidden)load()});
 }
 </script>
+<!-- Owner sign-in and duplicate blocking. Paste just above </body>, after your existing script. -->
+<style>
+body:not(.owner) h2+button{display:none}
+footer{text-align:center;padding:0 16px 100px}
+#login{border:1px solid #9A8678;border-radius:16px;background:#202940;color:#EDE6E0}
+#login form{display:grid;gap:10px;min-width:240px}
+</style>
+<footer><button id="ownerBtn" type="button">Owner sign in</button></footer>
+<dialog id="login">
+  <form id="loginForm">
+    <input id="email" type="email" placeholder="Email" autocomplete="username" required aria-label="Email">
+    <input id="pass2" type="password" placeholder="Password" autocomplete="current-password" required aria-label="Password">
+    <p id="loginMsg" role="status"></p>
+    <button>Sign in</button>
+    <button type="button" id="cancel">Cancel</button>
+  </form>
+</dialog>
+<script>
+const client=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+bucket=client.storage.from("photos");
+
+// ---- owner sign-in ----
+client.auth.onAuthStateChange((_,session)=>{
+  owner=!!session;
+  document.body.classList.toggle("owner",owner);
+  $("ownerBtn").textContent=owner?"Sign out":"Owner sign in";
+});
+$("ownerBtn").onclick=()=>owner?client.auth.signOut():$("login").showModal();
+$("cancel").onclick=()=>$("login").close();
+$("loginForm").onsubmit=async e=>{
+  e.preventDefault();
+  const {error}=await client.auth.signInWithPassword({email:$("email").value.trim(),password:$("pass2").value});
+  $("loginMsg").textContent=error?"Wrong email or password.":"";
+  if(!error){$("pass2").value="";$("login").close()}
+};
+const showPicture=show;
+show=function(p){
+  showPicture(p);
+  for(const id of ["to","who","when","save"])$(id).hidden=!owner;
+};
+
+// ---- no duplicates ----
+const claimed=new Set();
+async function fingerprint(file){
+  const sum=await crypto.subtle.digest("SHA-256",await file.arrayBuffer());
+  return [...new Uint8Array(sum)].slice(0,16).map(x=>x.toString(16).padStart(2,"0")).join("");
+}
+send=async function(key,body,type){
+  for(let n=1;;n++){
+    const {error}=await bucket.upload(key,body,{contentType:type,cacheControl:"31536000"});
+    if(!error||/exists/i.test(error.message))return;
+    if(/row-level security/i.test(error.message)){
+      // a retry can be refused because the first try actually arrived
+      if((await fetch(publicLink(key),{method:"HEAD"})).ok)return;
+      throw Error("already in the museum, or not allowed");
+    }
+    if(n===3)throw error;
+    await new Promise(r=>setTimeout(r,n*1500));
+  }
+};
+work=async function(){
+  workers++;
+  while(queue.length){
+    const {f,p,video,ext}=queue.shift();
+    let hash,mine=false;
+    try{
+      if(video&&f.size>50*1024*1024)throw Error("videos must be under 50 MB");
+      hash=await fingerprint(f);
+      if(claimed.has(hash))throw Error("already in the museum");
+      claimed.add(hash);mine=true;
+      const check=await client.rpc("photo_exists",{h:hash});
+      if(check.error)throw check.error;
+      if(check.data)throw Error("already in the museum");
+      const found=(video?await filmedOn(f):await takenOn(f))||await otherDate(f);
+      const date=found||(Date.now()-f.lastModified>864e5?ymd(new Date(f.lastModified)):"0000-00-00");
+      const key=`${date}!${found?1:0}!${Date.now()}${p.path.replace(/\D/g,"")}!${hex(p.by)}!${hex(p.event)}!${hash}.${ext}`;
+      const full=video?f:await shrink(f);
+      const small=video?null:await shrink(full,480);
+      tiles.delete(p.path);p.date=date;
+      if(small){p.thumb=URL.createObjectURL(small);draw()}
+      await send(key,full,video?f.type||"video/mp4":"image/jpeg");
+      if(small)await send("thumbs/"+key,small,"image/jpeg").catch(()=>{});
+      tiles.delete(p.path);
+      Object.assign(p,{path:key,url:publicLink(key),thumb:p.thumb||publicLink(key),exact:!!found,pending:false});
+      if(date==="0000-00-00")unknown++;
+    }catch(e){
+      failed.push(`${f.name}: ${e.message||"unsupported file"}`);
+      photos=photos.filter(x=>x!==p);
+    }
+    // the server check covers finished uploads, so deleted pictures can be added again
+    if(mine)claimed.delete(hash);
+    done++;draw();progress();
+  }
+  if(--workers)return;
+  await load();
+  $("status").textContent=failed.length?`${done-failed.length} added, ${failed.length} not added. ${failed[0]}`:unknown?`Added. ${unknown} had no date and are under “Date unknown”. The owner can set it.`:"All added.";
+  total=done=unknown=0;failed=[];$("event").value="";
+};
+</script>
 </body>
 </html>
