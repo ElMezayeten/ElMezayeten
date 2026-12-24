@@ -47,6 +47,38 @@ h2{margin:28px 0 16px;border-bottom:1px solid var(--brass)}
 #close{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));color:#eee7d6}
 #close{right:12px}#remove{position:absolute;left:12px;top:calc(12px + env(safe-area-inset-top,0px));color:#eee7d6}#remove[hidden]{display:none}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
+/* layout and mobile */
+[hidden]{display:none!important}
+button,.hang{border-radius:99px;min-height:46px;transition:transform .15s}
+input{border-radius:99px;min-height:46px;background:var(--card);font-size:16px;min-width:0}
+button:active,.hang:active{transform:scale(.96)}
+#file:disabled+.hang{opacity:.45}
+.tools{max-width:720px;margin:auto;align-items:center}
+#tabs{position:sticky;top:env(safe-area-inset-top,0px);z-index:3;justify-content:center;background:var(--wall);box-shadow:0 8px 16px -12px #000}
+#months{scrollbar-width:none}
+main{max-width:1200px;padding:16px clamp(14px,3vw,32px) 40px}
+.room{columns:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(230px,100%),1fr));gap:26px 20px;align-items:end}
+.art{margin:0;min-width:0}
+.art .frame img{aspect-ratio:4/5;object-fit:cover}
+@media (max-width:600px){
+header{padding:28px 14px 14px}
+header p{margin:6px 0 14px}
+.tools input{flex:1 1 100%}
+#pass{flex:1 1 55%}
+.hang{position:fixed;z-index:4;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom,0px));white-space:nowrap;padding:14px 30px;box-shadow:0 8px 24px #0008}
+.hang:active{transform:translateX(-50%) scale(.96)}
+#tabs{gap:4px;padding:8px;justify-content:safe center}
+#tabs button{flex:1;padding:8px 6px}
+#out{font-size:.85rem}
+main{padding-bottom:100px}
+.room{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 12px}
+.frame{border-width:6px;padding:4px}
+.art small{font-size:.75rem}
+#stage{padding-inline:10px}
+#crowd{height:26dvh}
+#view img{max-width:80vw;max-height:42dvh}
+}
+@media (max-height:500px){#crowd{height:24dvh}#view img{max-height:40dvh}#view .frame{border-width:8px;padding:5px}}
 </style>
 </head>
 <body>
@@ -61,7 +93,7 @@ h2{margin:28px 0 16px;border-bottom:1px solid var(--brass)}
 </div>
 <p id="status" role="status">Enter the group password.</p>
 </header>
-<nav aria-label="Sections"><button id="tabM" aria-pressed="true">Months</button><button id="tabY" aria-pressed="false">Years</button><button id="tabE" aria-pressed="false">Events</button><button id="out" hidden>Log out</button></nav>
+<nav id="tabs" aria-label="Sections"><button id="tabM" aria-pressed="true">Months</button><button id="tabY" aria-pressed="false">Years</button><button id="tabE" aria-pressed="false">Events</button><button id="out" hidden>Log out</button></nav>
 <nav id="months" aria-label="Rooms by month"></nav>
 <main id="gallery"></main>
 <div id="view" hidden role="dialog" aria-modal="true" aria-label="Photo">
