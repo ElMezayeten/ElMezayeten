@@ -61,7 +61,7 @@ h2{margin:28px 0 16px;border-bottom:1px solid var(--brass)}
 </div>
 <p id="status" role="status">Enter the group password.</p>
 </header>
-<nav aria-label="Sections"><button id="tabM" aria-pressed="true">Months</button><button id="tabE" aria-pressed="false">Events</button><button id="out" hidden>Log out</button></nav>
+<nav aria-label="Sections"><button id="tabM" aria-pressed="true">Months</button><button id="tabY" aria-pressed="false">Years</button><button id="tabE" aria-pressed="false">Events</button><button id="out" hidden>Log out</button></nav>
 <nav id="months" aria-label="Rooms by month"></nav>
 <main id="gallery"></main>
 <div id="view" hidden role="dialog" aria-modal="true" aria-label="Photo">
@@ -87,7 +87,7 @@ const day=d=>new Date(d+"T12:00").toLocaleDateString("en",{day:"numeric",month:"
 const label=p=>day(p.date)+(p.by?", by "+p.by:"");
 function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;return e}
 function draw(){
-  const keyOf=p=>tab==="month"?p.date.slice(0,7):p.event;
+  const keyOf=p=>tab==="month"?p.date.slice(0,7):tab==="year"?p.date.slice(0,4):p.event;
   const title=k=>tab==="month"?month(k):k;
   const keys=[...new Set(photos.map(keyOf).filter(Boolean))].sort().reverse();
   if(room!=="all"&&!keys.includes(room))room="all";
@@ -105,7 +105,7 @@ function draw(){
       f.append(i);b.append(f,el("small","",label(p)));b.onclick=()=>show(p);wall.append(b)});
     out.push(el("h2","",title(k)),wall);
   }
-  if(!out.length)out.push(el("p","",tab==="month"?"The walls are empty. Hang the first photo.":"No events yet. Type an event name, then hang its photos."));
+  if(!out.length)out.push(el("p","",tab!=="event"?"The walls are empty. Hang the first photo.":"No events yet. Type an event name, then hang its photos."));
   $("gallery").replaceChildren(...out);
 }
 function show(p){current=p;armed=false;$("remove").textContent="Remove photo";$("remove").hidden=!owner;$("big").src=p.url;$("plaque").textContent=label(p);$("view").hidden=false;document.body.style.overflow="hidden";$("close").focus()}
@@ -118,8 +118,8 @@ $("remove").onclick=async()=>{
   await load();
   $("status").textContent=error||!data.length?"Couldn’t remove it. Check the delete policy.":"Photo removed.";
 };
-function pick(t){tab=t;room="all";$("event").hidden=t!=="event";$("tabM").setAttribute("aria-pressed",t==="month");$("tabE").setAttribute("aria-pressed",t==="event");draw()}
-$("tabM").onclick=()=>pick("month");$("tabE").onclick=()=>pick("event");
+function pick(t){tab=t;room="all";$("event").hidden=t!=="event";$("tabM").setAttribute("aria-pressed",t==="month");$("tabE").setAttribute("aria-pressed",t==="event");$("tabY").setAttribute("aria-pressed",t==="year");draw()}
+$("tabM").onclick=()=>pick("month");$("tabE").onclick=()=>pick("event");$("tabY").onclick=()=>pick("year");
 addEventListener("keydown",e=>{if(e.key==="Escape")hide()});
 // Reads the "taken on" date stored inside a JPEG (EXIF)
 async function takenOn(file){
