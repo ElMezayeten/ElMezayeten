@@ -75,8 +75,7 @@ h2{margin:28px 0 16px;border-bottom:1px solid var(--brass)}
 // PASTE YOUR 2 VALUES HERE
 const SUPABASE_URL="https://dmazvnnejewrsarcfqex.supabase.co";
 const SUPABASE_KEY="sb_publishable_UENNYMCwZPU-L0NDnRE0YA_M6k5_o9z";
-const GROUP_EMAIL="pierre2006hany@gmail.com";
-const OWNER_EMAIL="pierrehany1010@gmail.com";
+const GROUP_EMAIL="mezayeten@example.com";
 const $=id=>document.getElementById(id);
 let bucket,photos=[],room="all",tab="month",owner=false,current,armed=false;
 const hex=s=>[...new TextEncoder().encode(s)].map(x=>x.toString(16).padStart(2,"0")).join("");
@@ -85,7 +84,7 @@ try{$("name").value=localStorage.getItem("name")||""}catch(e){}
 $("name").onchange=()=>{try{localStorage.setItem("name",$("name").value)}catch(e){}};
 const month=d=>new Date(d.slice(0,7)+"-15T12:00").toLocaleDateString("en",{month:"long",year:"numeric"});
 const day=d=>new Date(d+"T12:00").toLocaleDateString("en",{day:"numeric",month:"long",year:"numeric"});
-const label=p=>day(p.date)+(p.exact?"":" (file date)")+(p.by?", by "+p.by:"");
+const label=p=>day(p.date)+(p.by?", by "+p.by:"");
 function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;return e}
 function draw(){
   const keyOf=p=>tab==="month"?p.date.slice(0,7):p.event;
@@ -184,16 +183,15 @@ if(SUPABASE_URL.includes("YOUR-PROJECT"))$("status").textContent="Setup needed: 
 else{
   const sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
   bucket=sb.storage.from("photos");
-  const open=async user=>{owner=user.email===OWNER_EMAIL;$("out").hidden=false;$("pass").hidden=$("enter").hidden=true;$("file").disabled=false;$("status").textContent="";await load()};
+  const open=async()=>{owner=true;$("out").hidden=false;$("pass").hidden=$("enter").hidden=true;$("file").disabled=false;$("status").textContent="";await load()};
   $("enter").onclick=async()=>{
     const password=$("pass").value;
-    let r=await sb.auth.signInWithPassword({email:GROUP_EMAIL,password});
-    if(r.error)r=await sb.auth.signInWithPassword({email:OWNER_EMAIL,password});
-    if(r.error)$("status").textContent="Couldn’t enter: "+r.error.message;else open(r.data.user);
+    const r=await sb.auth.signInWithPassword({email:GROUP_EMAIL,password});
+    if(r.error)$("status").textContent="Couldn’t enter: "+r.error.message;else open();
   };
   $("out").onclick=async()=>{await sb.auth.signOut();location.reload()};
   $("pass").onkeydown=e=>{if(e.key==="Enter")$("enter").click()};
-  sb.auth.getSession().then(({data})=>{if(data.session)open(data.session.user)});
+  sb.auth.getSession().then(({data})=>{if(data.session)open()});
 }
 </script>
 </body>
