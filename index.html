@@ -102,24 +102,25 @@ box-shadow:inset 0 0 0 2px #fff3c4,inset 0 0 0 5px #6b4a17,inset 0 0 0 7px #e8c7
 @media (max-width:600px){#view img,#view video{max-width:calc(100vw - 66px);max-height:56dvh}#crowd{height:18dvh}}
 @media (max-height:500px){#view img,#view video{max-height:42dvh}#crowd{height:14dvh}}
 .art.pending{opacity:.6}.art.pending small::after{content:" · uploading…"}
-/* palette: cream F4F0EB, rose D5B0B0, slate 3B3B5E, navy 1A1D46 */
-:root:root:root{--wall:#F4F0EB;--ink:#1A1D46;--soft:#3B3B5E;--brass:#3B3B5E;--card:#F4F0EB;color-scheme:light}
-body{background:#F4F0EB}
-header{background:linear-gradient(#D5B0B0,#F4F0EB)}
-input,button{background:#F4F0EB;color:#1A1D46;border-color:#D5B0B0}
-.hang,nav button[aria-pressed="true"]{background:#1A1D46;color:#F4F0EB;border-color:#1A1D46}
-#tabs{background:#F4F0EB}
-h2{border-color:#D5B0B0}
-.frame,#view .frame{background:linear-gradient(135deg,#3B3B5E,#1A1D46 45%,#3B3B5E 70%,#1A1D46);box-shadow:inset 0 0 0 2px #D5B0B0,inset 0 0 0 5px #1A1D46,inset 0 0 0 7px #D5B0B0,0 14px 26px #1A1D4655}
-.frame::after{border-color:#D5B0B0}
-.frame>img,.frame>video{border-color:#F4F0EB;outline-color:#D5B0B0;box-shadow:0 0 0 1px #1A1D46}
-#view{color:#F4F0EB;background:radial-gradient(ellipse 70% 55% at 50% 30%,#3B3B5E,#1A1D46 80%)}
-#view .frame{background:linear-gradient(135deg,#F4F0EB,#D5B0B0 35%,#F4F0EB 65%,#D5B0B0);box-shadow:inset 0 0 0 2px #F4F0EB,inset 0 0 0 5px #3B3B5E,inset 0 0 0 7px #D5B0B0,0 18px 36px #000a}
-#view .frame::after{border-color:#3B3B5E}
-#plaque{background:#F4F0EB;color:#1A1D46;border:2px solid #D5B0B0}
-#close,#remove,#move input,#move button{background:#1A1D46;color:#F4F0EB;border-color:#D5B0B0}
-#crowd{background:linear-gradient(transparent 76%,#D5B0B0 76% 78%,#3B3B5E 78%,#1A1D46)}
-.play{background:#1A1D46cc;color:#F4F0EB}
+/* palette: cream F6EBCE, rose E5BF89, slate A78B71, navy 6F5849 */
+:root:root:root{--wall:#F6EBCE;--ink:#6F5849;--soft:#6F5849;--brass:#6F5849;--card:#F6EBCE;color-scheme:light}
+body{background:#F6EBCE}
+header{background:linear-gradient(#E5BF89,#F6EBCE)}
+input,button{background:#F6EBCE;color:#6F5849;border-color:#E5BF89}
+.hang,nav button[aria-pressed="true"]{background:#6F5849;color:#F6EBCE;border-color:#6F5849}
+#tabs{background:#F6EBCE}
+h2{border-color:#E5BF89}
+.frame,#view .frame{background:linear-gradient(135deg,#A78B71,#6F5849 45%,#A78B71 70%,#6F5849);box-shadow:inset 0 0 0 2px #E5BF89,inset 0 0 0 5px #6F5849,inset 0 0 0 7px #E5BF89,0 14px 26px #6F584955}
+.frame::after{border-color:#E5BF89}
+.frame>img,.frame>video{border-color:#F6EBCE;outline-color:#E5BF89;box-shadow:0 0 0 1px #6F5849}
+#view{color:#F6EBCE;background:radial-gradient(ellipse 70% 55% at 50% 30%,#A78B71,#6F5849 80%)}
+#view .frame{background:linear-gradient(135deg,#F6EBCE,#E5BF89 35%,#F6EBCE 65%,#E5BF89);box-shadow:inset 0 0 0 2px #F6EBCE,inset 0 0 0 5px #A78B71,inset 0 0 0 7px #E5BF89,0 18px 36px #000a}
+#view .frame::after{border-color:#A78B71}
+#plaque{background:#F6EBCE;color:#6F5849;border:2px solid #E5BF89}
+#close,#remove,#move input,#move button{background:#6F5849;color:#F6EBCE;border-color:#E5BF89}
+#crowd{background:linear-gradient(transparent 76%,#E5BF89 76% 78%,#A78B71 78%,#6F5849)}
+.play{background:#6F5849cc;color:#F6EBCE}
+.wait{aspect-ratio:4/5;display:grid;place-items:center;background:#E5BF89;color:#6F5849}
 </style>
 </head>
 <body>
@@ -141,7 +142,7 @@ h2{border-color:#D5B0B0}
 <div id="stage"><div class="frame"><img id="big" alt=""><video id="clip" controls playsinline hidden></video></div></div>
 <div id="plaque"></div>
 <div id="move"><input id="to" list="events" maxlength="30" placeholder="Event name" aria-label="Event for this item"><input id="when" type="date" aria-label="Date taken"><button id="save">Save</button></div>
-<div id="crowd"><svg viewBox="0 0 400 200" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><path fill="none" stroke="#000" stroke-opacity=".25" d="M0 180H400M200 165L120 200M200 165L280 200"/><g transform="translate(62 196) scale(1.02)"><ellipse cy="1" rx="34" ry="5" fill="#000" opacity=".5"/><g class="sway"><path fill="#1b1a22" d="M-19 -82L-2 -82L-7 -3H-19ZM19 -82L2 -82L7 -3H19Z"/><path fill="#090505" d="M-21 -5h15q3 6-3 6h-13zM6 -5h15l1 6h-15z"/><path fill="#3B3B5E" stroke="#F4F0EB" stroke-opacity=".35" d="M-7 -148Q-27 -145 -29 -128L-23 -72Q0 -66 23 -72L29 -128Q27 -145 7 -148Q0 -143 -7 -148Z"/><path fill="none" stroke="#33335a" stroke-width="9" stroke-linecap="round" d="M-24 -132Q-34 -96 -4 -84M24 -132Q34 -96 4 -84"/><ellipse fill="#8a5a44" cy="-83" rx="7" ry="5"/><path fill="#8a5a44" d="M-6 -158h12v14h-12z"/><ellipse fill="#8a5a44" cx="-11" cy="-165" rx="3" ry="5"/><ellipse fill="#8a5a44" cx="11" cy="-165" rx="3" ry="5"/><ellipse fill="#15100e" cy="-166" rx="12" ry="14"/></g></g><g transform="translate(128 196) scale(0.93)"><ellipse cy="1" rx="34" ry="5" fill="#000" opacity=".5"/><g class="sway b"><path fill="#171015" d="M-19 -82L-2 -82L-1 -3H-13ZM19 -82L2 -82L1 -3H13Z"/><path fill="#090505" d="M-15 -5h15q3 6-3 6h-13zM0 -5h15l1 6h-15z"/><path fill="#D5B0B0" stroke="#F4F0EB" stroke-opacity=".35" d="M-7 -140Q-27 -137 -29 -120L-23 -72Q0 -66 23 -72L29 -120Q27 -137 7 -140Q0 -135 -7 -140Z"/><path fill="#bd9696" d="M-21 -92L-30 -36Q0 -28 30 -36L21 -92Z"/><path fill="#8a5a44" d="M-6 -150h12v14h-12z"/><ellipse fill="#8a5a44" cx="-11" cy="-157" rx="3" ry="5"/><ellipse fill="#8a5a44" cx="11" cy="-157" rx="3" ry="5"/><ellipse fill="#2a170f" cy="-158" rx="12" ry="14"/><path fill="#2a170f" d="M-12 -163Q0 -178 12 -163Q20 -135 16 -116Q0 -108 -16 -116Q-20 -135 -12 -163Z"/><path fill="none" stroke="#F4F0EB" stroke-width="3" d="M-22 -130L27 -82"/><rect fill="#F4F0EB" x="20" y="-86" width="19" height="22" rx="5"/></g></g><g transform="translate(285 196) scale(0.6)"><ellipse cy="1" rx="34" ry="5" fill="#000" opacity=".5"/><g class="sway c"><path fill="#23344a" d="M-19 -82L-2 -82L-7 -3H-19ZM19 -82L2 -82L7 -3H19Z"/><path fill="#090505" d="M-21 -5h15q3 6-3 6h-13zM6 -5h15l1 6h-15z"/><path fill="#D5B0B0" stroke="#F4F0EB" stroke-opacity=".35" d="M-7 -138Q-27 -135 -29 -118L-23 -72Q0 -66 23 -72L29 -118Q27 -135 7 -138Q0 -133 -7 -138Z"/><path fill="#8a5a44" d="M-6 -148h12v14h-12z"/><ellipse fill="#8a5a44" cx="-11" cy="-155" rx="3" ry="5"/><ellipse fill="#8a5a44" cx="11" cy="-155" rx="3" ry="5"/><ellipse fill="#1d120c" cy="-156" rx="12" ry="14"/><rect fill="#3B3B5E" x="-18" y="-128" width="36" height="42" rx="10"/></g></g><g transform="translate(340 196) scale(0.97)"><ellipse cy="1" rx="34" ry="5" fill="#000" opacity=".5"/><g class="sway d"><path fill="#2b241f" d="M-19 -82L-2 -82L-5 -3H-17ZM19 -82L2 -82L5 -3H17Z"/><path fill="#090505" d="M-19 -5h15q3 6-3 6h-13zM4 -5h15l1 6h-15z"/><path fill="#55557a" stroke="#F4F0EB" stroke-opacity=".35" d="M-7 -142Q-27 -139 -29 -122L-23 -72Q0 -66 23 -72L29 -122Q27 -139 7 -142Q0 -137 -7 -142Z"/><path fill="none" stroke="#484870" stroke-width="9" stroke-linecap="round" d="M-24 -126Q-34 -96 -4 -84M24 -126Q34 -96 4 -84"/><ellipse fill="#8a5a44" cy="-83" rx="7" ry="5"/><path fill="#8a5a44" d="M-6 -151h12v14h-12z"/><ellipse fill="#8a5a44" cx="-11" cy="-158" rx="3" ry="5"/><ellipse fill="#8a5a44" cx="11" cy="-158" rx="3" ry="5"/><ellipse fill="#b9b4ab" cy="-159" rx="12" ry="14"/><path stroke="#3a2213" stroke-width="4" fill="none" d="M33 -82L39 0"/></g></g><path d="M4 158Q102 185 200 158T396 158" fill="none" stroke="#D5B0B0" stroke-width="6"/><path d="M4 154V196M200 154V196M396 154V196" stroke="#3B3B5E" stroke-width="5"/><g fill="#F4F0EB"><circle cx="4" cy="153" r="6"/><circle cx="200" cy="153" r="6"/><circle cx="396" cy="153" r="6"/></g></svg></div>
+<div id="crowd"><svg viewBox="0 0 400 200" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><path fill="none" stroke="#000" stroke-opacity=".25" d="M0 180H400M200 165L120 200M200 165L280 200"/><g transform="translate(62 196) scale(1.02)"><ellipse cy="1" rx="34" ry="5" fill="#000" opacity=".5"/><g class="sway"><path fill="#1b1a22" d="M-19 -82L-2 -82L-7 -3H-19ZM19 -82L2 -82L7 -3H19Z"/><path fill="#090505" d="M-21 -5h15q3 6-3 6h-13zM6 -5h15l1 6h-15z"/><path fill="#A78B71" stroke="#F6EBCE" stroke-opacity=".35" d="M-7 -148Q-27 -145 -29 -128L-23 -72Q0 -66 23 -72L29 -128Q27 -145 7 -148Q0 -143 -7 -148Z"/><path fill="none" stroke="#967c64" stroke-width="9" stroke-linecap="round" d="M-24 -132Q-34 -96 -4 -84M24 -132Q34 -96 4 -84"/><ellipse fill="#8a5a44" cy="-83" rx="7" ry="5"/><path fill="#8a5a44" d="M-6 -158h12v14h-12z"/><ellipse fill="#8a5a44" cx="-11" cy="-165" rx="3" ry="5"/><ellipse fill="#8a5a44" cx="11" cy="-165" rx="3" ry="5"/><ellipse fill="#15100e" cy="-166" rx="12" ry="14"/></g></g><g transform="translate(128 196) scale(0.93)"><ellipse cy="1" rx="34" ry="5" fill="#000" opacity=".5"/><g class="sway b"><path fill="#171015" d="M-19 -82L-2 -82L-1 -3H-13ZM19 -82L2 -82L1 -3H13Z"/><path fill="#090505" d="M-15 -5h15q3 6-3 6h-13zM0 -5h15l1 6h-15z"/><path fill="#E5BF89" stroke="#F6EBCE" stroke-opacity=".35" d="M-7 -140Q-27 -137 -29 -120L-23 -72Q0 -66 23 -72L29 -120Q27 -137 7 -140Q0 -135 -7 -140Z"/><path fill="#cfa974" d="M-21 -92L-30 -36Q0 -28 30 -36L21 -92Z"/><path fill="#8a5a44" d="M-6 -150h12v14h-12z"/><ellipse fill="#8a5a44" cx="-11" cy="-157" rx="3" ry="5"/><ellipse fill="#8a5a44" cx="11" cy="-157" rx="3" ry="5"/><ellipse fill="#2a170f" cy="-158" rx="12" ry="14"/><path fill="#2a170f" d="M-12 -163Q0 -178 12 -163Q20 -135 16 -116Q0 -108 -16 -116Q-20 -135 -12 -163Z"/><path fill="none" stroke="#F6EBCE" stroke-width="3" d="M-22 -130L27 -82"/><rect fill="#F6EBCE" x="20" y="-86" width="19" height="22" rx="5"/></g></g><g transform="translate(285 196) scale(0.6)"><ellipse cy="1" rx="34" ry="5" fill="#000" opacity=".5"/><g class="sway c"><path fill="#23344a" d="M-19 -82L-2 -82L-7 -3H-19ZM19 -82L2 -82L7 -3H19Z"/><path fill="#090505" d="M-21 -5h15q3 6-3 6h-13zM6 -5h15l1 6h-15z"/><path fill="#E5BF89" stroke="#F6EBCE" stroke-opacity=".35" d="M-7 -138Q-27 -135 -29 -118L-23 -72Q0 -66 23 -72L29 -118Q27 -135 7 -138Q0 -133 -7 -138Z"/><path fill="#8a5a44" d="M-6 -148h12v14h-12z"/><ellipse fill="#8a5a44" cx="-11" cy="-155" rx="3" ry="5"/><ellipse fill="#8a5a44" cx="11" cy="-155" rx="3" ry="5"/><ellipse fill="#1d120c" cy="-156" rx="12" ry="14"/><rect fill="#A78B71" x="-18" y="-128" width="36" height="42" rx="10"/></g></g><g transform="translate(340 196) scale(0.97)"><ellipse cy="1" rx="34" ry="5" fill="#000" opacity=".5"/><g class="sway d"><path fill="#2b241f" d="M-19 -82L-2 -82L-5 -3H-17ZM19 -82L2 -82L5 -3H17Z"/><path fill="#090505" d="M-19 -5h15q3 6-3 6h-13zM4 -5h15l1 6h-15z"/><path fill="#8c735e" stroke="#F6EBCE" stroke-opacity=".35" d="M-7 -142Q-27 -139 -29 -122L-23 -72Q0 -66 23 -72L29 -122Q27 -139 7 -142Q0 -137 -7 -142Z"/><path fill="none" stroke="#7f6854" stroke-width="9" stroke-linecap="round" d="M-24 -126Q-34 -96 -4 -84M24 -126Q34 -96 4 -84"/><ellipse fill="#8a5a44" cy="-83" rx="7" ry="5"/><path fill="#8a5a44" d="M-6 -151h12v14h-12z"/><ellipse fill="#8a5a44" cx="-11" cy="-158" rx="3" ry="5"/><ellipse fill="#8a5a44" cx="11" cy="-158" rx="3" ry="5"/><ellipse fill="#b9b4ab" cy="-159" rx="12" ry="14"/><path stroke="#3a2213" stroke-width="4" fill="none" d="M33 -82L39 0"/></g></g><path d="M4 158Q102 185 200 158T396 158" fill="none" stroke="#E5BF89" stroke-width="6"/><path d="M4 154V196M200 154V196M396 154V196" stroke="#A78B71" stroke-width="5"/><g fill="#F6EBCE"><circle cx="4" cy="153" r="6"/><circle cx="200" cy="153" r="6"/><circle cx="396" cy="153" r="6"/></g></svg></div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
@@ -154,8 +155,8 @@ const hex=s=>[...new TextEncoder().encode(s)].map(x=>x.toString(16).padStart(2,"
 const unhex=s=>new TextDecoder().decode(new Uint8Array(((s||"").match(/../g)||[]).map(x=>parseInt(x,16))));
 try{$("name").value=localStorage.getItem("name")||""}catch(e){}
 $("name").onchange=()=>{try{localStorage.setItem("name",$("name").value)}catch(e){}};
-const month=d=>new Date(d.slice(0,7)+"-15T12:00").toLocaleDateString("en",{month:"long",year:"numeric"});
-const day=d=>new Date(d+"T12:00").toLocaleDateString("en",{day:"numeric",month:"long",year:"numeric"});
+const month=d=>d.startsWith("0000")?"Date unknown":new Date(d.slice(0,7)+"-15T12:00").toLocaleDateString("en",{month:"long",year:"numeric"});
+const day=d=>d.startsWith("0000")?"Date unknown":new Date(d+"T12:00").toLocaleDateString("en",{day:"numeric",month:"long",year:"numeric"});
 const label=p=>day(p.date)+(p.by?", by "+p.by:"");
 function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;return e}
 async function move(from,to){
@@ -181,7 +182,7 @@ async function rename(old){
 const tiles=new Map();
 function draw(){
   const keyOf=p=>tab==="month"?p.date.slice(0,7):tab==="year"?p.date.slice(0,4):p.event;
-  const title=k=>tab==="month"?month(k):k;
+  const title=k=>k.startsWith("0000")?"Date unknown":tab==="month"?month(k):k;
   const keys=[...new Set(photos.map(keyOf).filter(Boolean))].sort().reverse();
   if(room!=="all"&&!keys.includes(room))room="all";
   $("events").replaceChildren(...[...new Set(photos.map(p=>p.event).filter(Boolean))].map(n=>{const o=el("option");o.value=n;return o}));
@@ -195,8 +196,8 @@ function draw(){
     photos.filter(p=>keyOf(p)===k).sort((a,b)=>b.date.localeCompare(a.date)).forEach(p=>{
       const old=tiles.get(p.path);if(old){old.node.onclick=()=>p.pending||show(p);wall.append(old.node);return}
       const b=el("button",p.pending?"art pending":"art"),f=el("div","frame"),v=isVideo(p.path),i=el(v?"video":"img");
-      if(v){i.muted=true;i.playsInline=true;i.preload="metadata";i.src=p.url+"#t=0.1"}else{i.loading="lazy";i.decoding="async";i.onerror=()=>{i.onerror=null;i.src=p.url};i.src=p.thumb;i.alt="Photo from "+day(p.date)}
-      f.append(i);if(v)f.append(el("span","play","▶"));b.append(f,el("small","",label(p)));b.onclick=()=>p.pending||show(p);tiles.set(p.path,{node:b});wall.append(b)});
+      if(p.pending&&!p.thumb){f.append(el("div","wait",v?"Video":"Photo"))}else if(v&&!p.pending){i.muted=true;i.playsInline=true;i.preload="metadata";i.src=p.url+"#t=0.1"}else{i.loading="lazy";i.decoding="async";i.onerror=()=>{i.onerror=null;i.src=p.url};i.src=p.thumb;i.alt="Photo from "+day(p.date)}
+      if(!p.pending||p.thumb)f.append(i);if(v)f.append(el("span","play","▶"));b.append(f,el("small","",label(p)));b.onclick=()=>p.pending||show(p);tiles.set(p.path,{node:b});wall.append(b)});
     out.push(el("h2","",title(k)));
     if(tab==="event"){const r=el("button","","Rename event");r.onclick=()=>rename(k);out.push(r)}
     out.push(wall);
@@ -290,35 +291,53 @@ async function shrink(file,max=1600){
     return await new Promise(r=>c.toBlob(r,"image/jpeg",.85));
   }finally{URL.revokeObjectURL(url)}
 }
-// uploads: tiles appear at once, 3 files upload at a time, more can be added meanwhile
+// uploads: 2 files at a time (kind to phone memory), each step retried
 const queue=[];let workers=0,total=0,done=0,unknown=0,seq=0,failed=[];
 const progress=()=>$("status").textContent=`Uploading ${done} of ${total}… keep this page open.`;
+// Android's photo picker can hand over copies with a new date; the file browser keeps originals
+if(/android/i.test(navigator.userAgent))$("file").removeAttribute("accept");
+const publicLink=n=>bucket.getPublicUrl(n).data.publicUrl;
+async function send(key,body,type){
+  for(let n=1;;n++){
+    const {error}=await bucket.upload(key,body,{contentType:type,cacheControl:"31536000"});
+    if(!error||/exists/i.test(error.message))return;
+    if(n===3)throw error;
+    await new Promise(r=>setTimeout(r,n*1500));
+  }
+}
 $("file").onchange=()=>{
   const event=$("event").value.trim(),by=$("name").value.trim();
   for(const f of $("file").files){
-    const video=f.type.startsWith("video/"),ext=video?(f.name.match(/\.(mp4|mov|webm|m4v)$/i)||[,"mp4"])[1].toLowerCase():"jpg";
-    const url=URL.createObjectURL(f);
-    const p={path:`pending-${++seq}.${ext}`,url,thumb:url,date:ymd(new Date(f.lastModified)),exact:false,by,event,pending:true};
+    const videoExt=(f.name.match(/\.(mp4|mov|webm|m4v)$/i)||[])[1],video=!!videoExt||f.type.startsWith("video/");
+    if(!video&&!f.type.startsWith("image/")&&!/\.(jpe?g|png|webp|gif|heic|heif)$/i.test(f.name)){failed.push(f.name+": not a photo or video");continue}
+    const ext=video?(videoExt||"mp4").toLowerCase():"jpg";
+    const p={path:`pending-${++seq}.${ext}`,url:"",thumb:"",date:"0000-00-00",exact:false,by,event,pending:true};
     photos.unshift(p);queue.push({f,p,video,ext});total++;
   }
-  $("file").value="";room="all";draw();progress();
-  while(workers<3&&queue.length)work();
+  $("file").value="";room="all";draw();
+  if(!queue.length&&!workers){$("status").textContent=failed[0]||"";failed=[];return}
+  progress();
+  while(workers<2&&queue.length)work();
 };
 async function work(){
   workers++;
   while(queue.length){
     const {f,p,video,ext}=queue.shift();
     try{
-      if(video&&f.size>50*1024*1024)throw Error("Videos must be under 50 MB");
+      if(video&&f.size>50*1024*1024)throw Error("videos must be under 50 MB");
       const found=(video?await filmedOn(f):await takenOn(f))||await otherDate(f);
-      const date=found||p.date;
+      // never use today's date: a file date counts only if it is over a day old
+      const date=found||(Date.now()-f.lastModified>864e5?ymd(new Date(f.lastModified)):"0000-00-00");
       const key=`${date}!${found?1:0}!${Date.now()}${p.path.replace(/\D/g,"")}!${hex(p.by)}!${hex(p.event)}.${ext}`;
       const full=video?f:await shrink(f);
-      const {error}=await bucket.upload(key,full,{contentType:video?f.type:"image/jpeg",cacheControl:"31536000"});
-      if(error)throw error;
-      if(!video)await bucket.upload("thumbs/"+key,await shrink(f,480),{contentType:"image/jpeg",cacheControl:"31536000"});
-      Object.assign(p,{path:key,date,exact:!!found,pending:false});
-      if(!found)unknown++;
+      const small=video?null:await shrink(full,480);
+      tiles.delete(p.path);p.date=date;
+      if(small){p.thumb=URL.createObjectURL(small);draw()}
+      await send(key,full,video?f.type||"video/mp4":"image/jpeg");
+      if(small)await send("thumbs/"+key,small,"image/jpeg").catch(()=>{});
+      tiles.delete(p.path);
+      Object.assign(p,{path:key,url:publicLink(key),thumb:p.thumb||publicLink(key),exact:!!found,pending:false});
+      if(date==="0000-00-00")unknown++;
     }catch(e){
       failed.push(`${f.name}: ${e.message||"unsupported file"}`);
       photos=photos.filter(x=>x!==p);
@@ -327,7 +346,7 @@ async function work(){
   }
   if(--workers)return;
   await load();
-  $("status").textContent=failed.length?`${done-failed.length} of ${total} added. Problem: ${failed[0]}`:unknown?`Added. ${unknown} had no date inside, so check the date.`:"All added.";
+  $("status").textContent=failed.length?`${done-failed.length} added, ${failed.length} failed. ${failed[0]}`:unknown?`Added. ${unknown} had no date: open “Date unknown”, set the date and tap Save.`:"All added.";
   total=done=unknown=0;failed=[];$("event").value="";
 }
 addEventListener("beforeunload",e=>{if(workers)e.preventDefault()});
