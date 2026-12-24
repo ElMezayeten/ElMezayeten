@@ -140,6 +140,12 @@ button.art,button.art:hover,button.art:active{background:transparent;border:0;bo
 #view #stage{flex:1 0 auto;padding-top:calc(76px + env(safe-area-inset-top,0px))}
 #view #close{position:fixed;z-index:10;right:12px;top:calc(12px + env(safe-area-inset-top,0px));box-shadow:0 4px 14px #000a}
 @media (max-width:600px){#view img,#view video{max-height:50dvh}#view #crowd{height:14dvh}}
+/* keep frames in a row level, however long the caption */
+.room{align-items:start}
+button.art{display:flex;flex-direction:column;justify-content:flex-start;align-self:start;width:100%}
+.art .frame{width:100%}
+.art .frame>img,.art .frame>video{width:100%;height:auto;aspect-ratio:4/5;object-fit:cover}
+.art small{overflow-wrap:anywhere}
 </style>
 </head>
 <body>
