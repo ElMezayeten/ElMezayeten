@@ -111,14 +111,13 @@ main>h2{display:table}
 <h1>El Mezayeten Museum</h1>
 <p>Our memories, hung where they belong.</p>
 <div class="tools">
-<input id="pass" type="password" placeholder="Group password" aria-label="Group password"><button id="enter">Enter</button>
 <input id="event" list="events" placeholder="Event (optional)" maxlength="30" aria-label="Event name"><datalist id="events"></datalist>
 <input id="name" placeholder="Your name" maxlength="30" aria-label="Your name">
 <span><input id="file" type="file" accept="image/*,video/*" multiple disabled><label class="hang" for="file">Add photos or videos</label></span>
 </div>
-<p id="status" role="status">Enter the group password.</p>
+<p id="status" role="status">Opening the doors…</p>
 </header>
-<nav id="tabs" aria-label="Sections"><button id="tabM" aria-pressed="true">Months</button><button id="tabY" aria-pressed="false">Years</button><button id="tabE" aria-pressed="false">Events</button><button id="out" hidden>Log out</button></nav>
+<nav id="tabs" aria-label="Sections"><button id="tabM" aria-pressed="true">Months</button><button id="tabY" aria-pressed="false">Years</button><button id="tabE" aria-pressed="false">Events</button></nav>
 <nav id="months" aria-label="Rooms by month"></nav>
 <main id="gallery"></main>
 <div id="view" hidden role="dialog" aria-modal="true" aria-label="Photo">
@@ -133,7 +132,6 @@ main>h2{display:table}
 // PASTE YOUR 2 VALUES HERE
 const SUPABASE_URL="https://dmazvnnejewrsarcfqex.supabase.co";
 const SUPABASE_KEY="sb_publishable_UENNYMCwZPU-L0NDnRE0YA_M6k5_o9z";
-const GROUP_EMAIL="mezayeten@example.com";
 const $=id=>document.getElementById(id);
 let bucket,photos=[],room="all",tab="month",owner=false,current,armed=false;
 const hex=s=>[...new TextEncoder().encode(s)].map(x=>x.toString(16).padStart(2,"0")).join("");
@@ -275,15 +273,8 @@ if(SUPABASE_URL.includes("YOUR-PROJECT"))$("status").textContent="Setup needed: 
 else{
   const sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
   bucket=sb.storage.from("photos");
-  const open=async()=>{owner=true;$("out").hidden=false;$("pass").hidden=$("enter").hidden=true;$("file").disabled=false;$("status").textContent="";await load()};
-  $("enter").onclick=async()=>{
-    const password=$("pass").value;
-    const r=await sb.auth.signInWithPassword({email:GROUP_EMAIL,password});
-    if(r.error)$("status").textContent="Couldn’t enter: "+r.error.message;else open();
-  };
-  $("out").onclick=async()=>{await sb.auth.signOut();location.reload()};
-  $("pass").onkeydown=e=>{if(e.key==="Enter")$("enter").click()};
-  sb.auth.getSession().then(({data})=>{if(data.session)open()});
+  const open=async()=>{owner=true;$("file").disabled=false;$("status").textContent="";await load()};
+  open();
 }
 </script>
 </body>
