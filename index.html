@@ -134,6 +134,12 @@ h2{border-color:#9A8678}
 /* picture tiles are buttons: no button background behind them */
 button.art,button.art:hover,button.art:active{background:transparent;border:0;border-radius:0;box-shadow:none;min-height:0}
 #download{display:inline-flex;align-items:center;min-height:46px;padding:0 20px;border-radius:99px;background:#9A8678;color:#202940;text-decoration:none;font-weight:600}
+/* the Close button always stays on top, with room reserved for it */
+#view{overflow-y:auto}
+#view>*{flex-shrink:0}
+#view #stage{flex:1 0 auto;padding-top:calc(76px + env(safe-area-inset-top,0px))}
+#view #close{position:fixed;z-index:10;right:12px;top:calc(12px + env(safe-area-inset-top,0px));box-shadow:0 4px 14px #000a}
+@media (max-width:600px){#view img,#view video{max-height:50dvh}#view #crowd{height:14dvh}}
 </style>
 </head>
 <body>
@@ -393,7 +399,7 @@ if(SUPABASE_URL.includes("YOUR-PROJECT"))$("status").textContent="Setup needed: 
 else{
   const sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
   bucket=sb.storage.from("photos");
-  const open=async()=>{owner=true;$("file").disabled=false;$("status").textContent="";await load()};
+  const open=async()=>{owner=false;$("file").disabled=false;$("status").textContent="";await load()};
   open();
   document.addEventListener("visibilitychange",()=>{if(!document.hidden&&$("view").hidden)load()});
 }
