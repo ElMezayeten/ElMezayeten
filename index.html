@@ -406,7 +406,7 @@ else{
   const sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
   bucket=sb.storage.from("photos");
   const open=async()=>{owner=false;$("file").disabled=false;$("status").textContent="";await load()};
-  open();
+  addEventListener("DOMContentLoaded",open);
   document.addEventListener("visibilitychange",()=>{if(!document.hidden&&$("view").hidden)load()});
 }
 </script>
@@ -428,7 +428,47 @@ footer{text-align:center;padding:0 16px 100px}
 </dialog>
 <script>
 const client=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-bucket=client.storage.from("photos");
+// ---- big videos live in Cloudflare R2, everything else in Supabase ----
+const WORKER_URL="https://polished-lake-be60.pierre2006hany.workers.dev";   // like https://name.you.workers.dev (no / at the end)
+const BIG=50*1024*1024,PART=10*1024*1024,MAX_VIDEO=1024*1024*1024;
+const store=client.storage.from("photos"),r2=new Set();
+const r2Ready=!WORKER_URL.startsWith("PASTE");
+async function call(path,params,init){
+  const r=await fetch(WORKER_URL+path+"?"+new URLSearchParams(params),init);
+  const data=await r.json().catch(()=>({}));
+  if(!r.ok)throw Error(data.message||"video storage error "+r.status);
+  return data;
+}
+const attempt=async job=>{try{await job();return{data:[1]}}catch(error){return{data:[],error}}};
+async function uploadBig(name,file,type){
+  if(!r2Ready)throw Error("big videos are not set up yet");
+  const {id}=await call("/start",{name,size:file.size,type},{method:"POST"});
+  const parts=[],count=Math.ceil(file.size/PART);
+  for(let n=1;n<=count;n++){
+    for(let tries=1;;tries++){
+      try{parts.push(await call("/part",{name,id,n},{method:"PUT",body:file.slice((n-1)*PART,n*PART)}));break}
+      catch(e){if(tries===5)throw e;await new Promise(r=>setTimeout(r,tries*2000))}
+    }
+    $("status").textContent=`Uploading a big video: ${Math.round(n/count*100)}%. Keep this page open.`;
+  }
+  await call("/finish",{name,id},{method:"POST",body:JSON.stringify(parts)});
+  r2.add(name);
+}
+bucket={
+  async list(path,opts){
+    const res=await store.list(path,opts);
+    if(res.error||opts.offset||!r2Ready)return res;
+    try{const names=await call("/list",{});names.forEach(n=>r2.add(n));return{data:[...res.data,...names.map(name=>({name}))]}}
+    catch(e){return res}
+  },
+  upload:(name,body,opts)=>isVideo(name)&&body.size>BIG?attempt(()=>uploadBig(name,body,opts.contentType)):store.upload(name,body,opts),
+  move:(from,to)=>r2.has(from)?attempt(async()=>{await call("/rename",{name:from,to},{method:"POST"});r2.add(to)}):store.move(from,to),
+  remove:paths=>r2.has(paths[0])?attempt(async()=>{
+    const {data}=await client.auth.getSession();
+    await call("/remove",{name:paths[0]},{method:"DELETE",headers:{Authorization:"Bearer "+(data.session?.access_token||"")}});
+  }):store.remove(paths),
+  getPublicUrl:name=>r2.has(name)?{data:{publicUrl:`${WORKER_URL}/v/${name.split(".")[0].split("!")[5]}.${name.split(".").pop()}`}}:store.getPublicUrl(name)
+};
 
 // ---- owner sign-in ----
 client.auth.onAuthStateChange((_,session)=>{
@@ -450,7 +490,10 @@ $("loginForm").onsubmit=async e=>{
 // ---- no duplicates ----
 const claimed=new Set();
 async function fingerprint(file){
-  const sum=await crypto.subtle.digest("SHA-256",await file.arrayBuffer());
+  // big files: sample the size, start, middle and end, so the phone doesn't run out of memory
+  const piece=4*1024*1024,mid=Math.floor(file.size/2);
+  const data=file.size>BIG?new Blob([String(file.size),file.slice(0,piece),file.slice(mid,mid+piece),file.slice(-piece)]):file;
+  const sum=await crypto.subtle.digest("SHA-256",await data.arrayBuffer());
   return [...new Uint8Array(sum)].slice(0,16).map(x=>x.toString(16).padStart(2,"0")).join("");
 }
 send=async function(key,body,type){
@@ -462,7 +505,7 @@ send=async function(key,body,type){
       if((await fetch(publicLink(key),{method:"HEAD"})).ok)return;
       throw Error("already in the museum, or not allowed");
     }
-    if(n===3)throw error;
+    if(n===3||body.size>BIG)throw error;
     await new Promise(r=>setTimeout(r,n*1500));
   }
 };
@@ -472,7 +515,7 @@ work=async function(){
     const {f,p,video,ext}=queue.shift();
     let hash,mine=false;
     try{
-      if(video&&f.size>50*1024*1024)throw Error("videos must be under 50 MB");
+      if(video&&f.size>MAX_VIDEO)throw Error("videos must be under 1 GB");
       hash=await fingerprint(f);
       if(claimed.has(hash))throw Error("already in the museum");
       claimed.add(hash);mine=true;
