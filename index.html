@@ -443,14 +443,20 @@ const attempt=async job=>{try{await job();return{data:[1]}}catch(error){return{d
 async function uploadBig(name,file,type){
   if(!r2Ready)throw Error("big videos are not set up yet");
   const {id}=await call("/start",{name,size:file.size,type},{method:"POST"});
-  const parts=[],count=Math.ceil(file.size/PART);
-  for(let n=1;n<=count;n++){
-    for(let tries=1;;tries++){
-      try{parts.push(await call("/part",{name,id,n},{method:"PUT",body:file.slice((n-1)*PART,n*PART)}));break}
-      catch(e){if(tries===5)throw e;await new Promise(r=>setTimeout(r,tries*2000))}
+  const count=Math.ceil(file.size/PART),parts=new Array(count);
+  let next=1,sent=0,broken=false;
+  // send 3 pieces at once
+  const lane=async()=>{
+    while(next<=count&&!broken){
+      const n=next++;
+      for(let tries=1;;tries++){
+        try{parts[n-1]=await call("/part",{name,id,n},{method:"PUT",body:file.slice((n-1)*PART,n*PART)});break}
+        catch(e){if(tries===5){broken=true;throw e}await new Promise(r=>setTimeout(r,tries*2000))}
+      }
+      $("status").textContent=`Uploading a big video: ${Math.round(++sent/count*100)}%. Keep this page open.`;
     }
-    $("status").textContent=`Uploading a big video: ${Math.round(n/count*100)}%. Keep this page open.`;
-  }
+  };
+  await Promise.all([lane(),lane(),lane()]);
   await call("/finish",{name,id},{method:"POST",body:JSON.stringify(parts)});
   r2.add(name);
 }
