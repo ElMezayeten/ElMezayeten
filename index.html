@@ -3,6 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="theme-color" content="#202940">
+<meta name="apple-mobile-web-app-title" content="Mezayeten">
 <title>El Mezayeten Museum</title>
 <meta name="claude:search" content="A shared photo gallery styled like a museum. People hang pictures, which are grouped into rooms by the month they were taken, and tap one to see it framed on a wall with visitors looking at it.">
 <link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Work+Sans:wght@400;600&display=swap" rel="stylesheet">
@@ -140,12 +144,6 @@ button.art,button.art:hover,button.art:active{background:transparent;border:0;bo
 #view #stage{flex:1 0 auto;padding-top:calc(76px + env(safe-area-inset-top,0px))}
 #view #close{position:fixed;z-index:10;right:12px;top:calc(12px + env(safe-area-inset-top,0px));box-shadow:0 4px 14px #000a}
 @media (max-width:600px){#view img,#view video{max-height:50dvh}#view #crowd{height:14dvh}}
-/* keep frames in a row level, however long the caption */
-.room{align-items:start}
-button.art{display:flex;flex-direction:column;justify-content:flex-start;align-self:start;width:100%}
-.art .frame{width:100%}
-.art .frame>img,.art .frame>video{width:100%;height:auto;aspect-ratio:4/5;object-fit:cover}
-.art small{overflow-wrap:anywhere}
 </style>
 </head>
 <body>
@@ -230,7 +228,7 @@ function draw(){
   if(!out.length)out.push(el("p","",tab!=="event"?"The walls are empty. Hang the first photo.":"No events yet. Type an event name, then hang its photos."));
   $("gallery").replaceChildren(...out);
 }
-function show(p){current=p;armed=false;$("remove").textContent="Remove";$("remove").hidden=!owner;const v=isVideo(p.path);$("big").hidden=v;$("clip").hidden=!v;if(v)$("clip").src=p.url;else $("big").src=p.url;$("to").value=p.event;$("when").value=p.date;$("who").value=p.by;$("download").href=publicLink(p.path)+"?download="+encodeURIComponent(`mezayeten-${p.date}-${p.path.split("!")[2]}.${p.path.split(".").pop()}`);$("plaque").textContent=label(p);$("view").hidden=false;document.body.style.overflow="hidden";$("close").focus()}
+function show(p){current=p;armed=false;$("remove").textContent="Remove";$("remove").hidden=!owner;const v=isVideo(p.path);$("big").hidden=v;$("clip").hidden=!v;if(v)$("clip").src=p.url;else{$("big").onerror=()=>{$("big").onerror=null;$("big").src=p.thumb};$("big").src=p.url}$("to").value=p.event;$("when").value=p.date;$("who").value=p.by;$("download").href=publicLink(p.path)+"?download="+encodeURIComponent(`mezayeten-${p.date}-${p.path.split("!")[2]}.${p.path.split(".").pop()}`);$("plaque").textContent=label(p);$("view").hidden=false;document.body.style.overflow="hidden";$("close").focus()}
 function hide(){$("clip").pause();$("view").hidden=true;document.body.style.overflow=""}
 $("close").onclick=hide;
 $("save").onclick=async()=>{
@@ -387,10 +385,14 @@ async function load(){
   const data=[];
   for(let offset=0;;offset+=1000){
     const r=await bucket.list("",{limit:1000,offset,sortBy:{column:"name",order:"desc"}});
-    if(r.error){$("status").textContent="Couldn’t load the photos. Refresh to try again.";return}
+    if(r.error){ // offline: use the list saved last time
+      try{data.length=0;data.push(...JSON.parse(localStorage.getItem("names")).map(name=>({name})));$("status").textContent="Offline: showing saved memories.";break}
+      catch(e){$("status").textContent="Couldn’t load the photos. Refresh to try again.";return}
+    }
     data.push(...r.data);
     if(r.data.length<1000)break;
   }
+  try{localStorage.setItem("names",JSON.stringify(data.map(f=>f.name)))}catch(e){}
   const link=n=>bucket.getPublicUrl(n).data.publicUrl;
   const names=data.map(f=>f.name).filter(x=>/^\d{4}-\d\d-\d\d!/.test(x));
   const waiting=photos.filter(p=>p.pending);
@@ -406,153 +408,10 @@ else{
   const sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
   bucket=sb.storage.from("photos");
   const open=async()=>{owner=false;$("file").disabled=false;$("status").textContent="";await load()};
-  addEventListener("DOMContentLoaded",open);
+  if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js");
+  open();
   document.addEventListener("visibilitychange",()=>{if(!document.hidden&&$("view").hidden)load()});
 }
-</script>
-<!-- Owner sign-in and duplicate blocking. Paste just above </body>, after your existing script. -->
-<style>
-footer{text-align:center;padding:0 16px 100px}
-#login{border:1px solid #9A8678;border-radius:16px;background:#202940;color:#EDE6E0}
-#login form{display:grid;gap:10px;min-width:240px}
-</style>
-<footer><button id="ownerBtn" type="button">Owner sign in</button></footer>
-<dialog id="login">
-  <form id="loginForm">
-    <input id="email" type="email" placeholder="Email" autocomplete="username" required aria-label="Email">
-    <input id="pass2" type="password" placeholder="Password" autocomplete="current-password" required aria-label="Password">
-    <p id="loginMsg" role="status"></p>
-    <button>Sign in</button>
-    <button type="button" id="cancel">Cancel</button>
-  </form>
-</dialog>
-<script>
-const client=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-// ---- big videos live in Cloudflare R2, everything else in Supabase ----
-const WORKER_URL="https://polished-lake-be60.pierre2006hany.workers.dev";   // like https://name.you.workers.dev (no / at the end)
-const BIG=50*1024*1024,PART=10*1024*1024,MAX_VIDEO=1024*1024*1024;
-const store=client.storage.from("photos"),r2=new Set();
-const r2Ready=!WORKER_URL.startsWith("PASTE");
-async function call(path,params,init){
-  const r=await fetch(WORKER_URL+path+"?"+new URLSearchParams(params),init);
-  const data=await r.json().catch(()=>({}));
-  if(!r.ok)throw Error(data.message||"video storage error "+r.status);
-  return data;
-}
-const attempt=async job=>{try{await job();return{data:[1]}}catch(error){return{data:[],error}}};
-async function uploadBig(name,file,type){
-  if(!r2Ready)throw Error("big videos are not set up yet");
-  const {id}=await call("/start",{name,size:file.size,type},{method:"POST"});
-  const count=Math.ceil(file.size/PART),parts=new Array(count);
-  let next=1,sent=0,broken=false;
-  // send 3 pieces at once
-  const lane=async()=>{
-    while(next<=count&&!broken){
-      const n=next++;
-      for(let tries=1;;tries++){
-        try{parts[n-1]=await call("/part",{name,id,n},{method:"PUT",body:file.slice((n-1)*PART,n*PART)});break}
-        catch(e){if(tries===5){broken=true;throw e}await new Promise(r=>setTimeout(r,tries*2000))}
-      }
-      $("status").textContent=`Uploading a big video: ${Math.round(++sent/count*100)}%. Keep this page open.`;
-    }
-  };
-  await Promise.all([lane(),lane(),lane()]);
-  await call("/finish",{name,id},{method:"POST",body:JSON.stringify(parts)});
-  r2.add(name);
-}
-bucket={
-  async list(path,opts){
-    const res=await store.list(path,opts);
-    if(res.error||opts.offset||!r2Ready)return res;
-    try{const names=await call("/list",{});names.forEach(n=>r2.add(n));return{data:[...res.data,...names.map(name=>({name}))]}}
-    catch(e){return res}
-  },
-  upload:(name,body,opts)=>isVideo(name)&&body.size>BIG?attempt(()=>uploadBig(name,body,opts.contentType)):store.upload(name,body,opts),
-  move:(from,to)=>r2.has(from)?attempt(async()=>{await call("/rename",{name:from,to},{method:"POST"});r2.add(to)}):store.move(from,to),
-  remove:paths=>r2.has(paths[0])?attempt(async()=>{
-    const {data}=await client.auth.getSession();
-    await call("/remove",{name:paths[0]},{method:"DELETE",headers:{Authorization:"Bearer "+(data.session?.access_token||"")}});
-  }):store.remove(paths),
-  getPublicUrl:name=>r2.has(name)?{data:{publicUrl:`${WORKER_URL}/v/${name.split(".")[0].split("!")[5]}.${name.split(".").pop()}`}}:store.getPublicUrl(name)
-};
-
-// ---- owner sign-in ----
-client.auth.onAuthStateChange((_,session)=>{
-  const was=owner;
-  owner=!!session;
-  if(was!==owner&&!$("view").hidden)$("remove").hidden=!owner;
-  document.body.classList.toggle("owner",owner);
-  $("ownerBtn").textContent=owner?"Sign out":"Owner sign in";
-});
-$("ownerBtn").onclick=()=>owner?client.auth.signOut():$("login").showModal();
-$("cancel").onclick=()=>$("login").close();
-$("loginForm").onsubmit=async e=>{
-  e.preventDefault();
-  const {error}=await client.auth.signInWithPassword({email:$("email").value.trim(),password:$("pass2").value});
-  $("loginMsg").textContent=error?"Wrong email or password.":"";
-  if(!error){$("pass2").value="";$("login").close()}
-};
-
-// ---- no duplicates ----
-const claimed=new Set();
-async function fingerprint(file){
-  // big files: sample the size, start, middle and end, so the phone doesn't run out of memory
-  const piece=4*1024*1024,mid=Math.floor(file.size/2);
-  const data=file.size>BIG?new Blob([String(file.size),file.slice(0,piece),file.slice(mid,mid+piece),file.slice(-piece)]):file;
-  const sum=await crypto.subtle.digest("SHA-256",await data.arrayBuffer());
-  return [...new Uint8Array(sum)].slice(0,16).map(x=>x.toString(16).padStart(2,"0")).join("");
-}
-send=async function(key,body,type){
-  for(let n=1;;n++){
-    const {error}=await bucket.upload(key,body,{contentType:type,cacheControl:"31536000"});
-    if(!error||/exists/i.test(error.message))return;
-    if(/row-level security/i.test(error.message)){
-      // a retry can be refused because the first try actually arrived
-      if((await fetch(publicLink(key),{method:"HEAD"})).ok)return;
-      throw Error("already in the museum, or not allowed");
-    }
-    if(n===3||body.size>BIG)throw error;
-    await new Promise(r=>setTimeout(r,n*1500));
-  }
-};
-work=async function(){
-  workers++;
-  while(queue.length){
-    const {f,p,video,ext}=queue.shift();
-    let hash,mine=false;
-    try{
-      if(video&&f.size>MAX_VIDEO)throw Error("videos must be under 1 GB");
-      hash=await fingerprint(f);
-      if(claimed.has(hash))throw Error("already in the museum");
-      claimed.add(hash);mine=true;
-      const check=await client.rpc("photo_exists",{h:hash});
-      if(check.error)throw check.error;
-      if(check.data)throw Error("already in the museum");
-      const found=(video?await filmedOn(f):await takenOn(f))||await otherDate(f);
-      const date=found||(Date.now()-f.lastModified>864e5?ymd(new Date(f.lastModified)):"0000-00-00");
-      const key=`${date}!${found?1:0}!${Date.now()}${p.path.replace(/\D/g,"")}!${hex(p.by)}!${hex(p.event)}!${hash}.${ext}`;
-      const full=video?f:await shrink(f);
-      const small=video?null:await shrink(full,480);
-      tiles.delete(p.path);p.date=date;
-      if(small){p.thumb=URL.createObjectURL(small);draw()}
-      await send(key,full,video?f.type||"video/mp4":"image/jpeg");
-      if(small)await send("thumbs/"+key,small,"image/jpeg").catch(()=>{});
-      tiles.delete(p.path);
-      Object.assign(p,{path:key,url:publicLink(key),thumb:p.thumb||publicLink(key),exact:!!found,pending:false});
-      if(date==="0000-00-00")unknown++;
-    }catch(e){
-      failed.push(`${f.name}: ${e.message||"unsupported file"}`);
-      photos=photos.filter(x=>x!==p);
-    }
-    // the server check covers finished uploads, so deleted pictures can be added again
-    if(mine)claimed.delete(hash);
-    done++;draw();progress();
-  }
-  if(--workers)return;
-  await load();
-  $("status").textContent=failed.length?`${done-failed.length} added, ${failed.length} not added. ${failed[0]}`:unknown?`Added. ${unknown} had no date and are under “Date unknown”: set the date and tap Save.`:"All added.";
-  total=done=unknown=0;failed=[];$("event").value="";
-};
 </script>
 </body>
 </html>
